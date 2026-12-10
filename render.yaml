@@ -25,10 +25,7 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        fromService:
-          type: web
-          name: wise-survey-frontend
-          property: host
+        value: https://wise-survey-frontend.onrender.com
 
   - type: web
     name: wise-survey-frontend

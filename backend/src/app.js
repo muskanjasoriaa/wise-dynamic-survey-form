@@ -30,7 +30,8 @@ function getAllowedOrigins() {
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || getAllowedOrigins().includes(origin)) {
+      const isRenderFrontend = /^https:\/\/wise-survey-frontend(-[a-z0-9]+)?\.onrender\.com$/i.test(origin || '');
+      if (!origin || getAllowedOrigins().includes(origin) || isRenderFrontend) {
         return callback(null, true);
       }
 
