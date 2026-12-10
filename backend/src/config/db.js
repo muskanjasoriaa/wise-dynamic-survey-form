@@ -5,9 +5,18 @@ dotenv.config();
 
 const connectionString = process.env.DATABASE_URL || process.env.PG_CONNECTION_STRING;
 
+const shouldUseSsl =
+  process.env.DATABASE_SSL === 'true' ||
+  (process.env.DATABASE_SSL !== 'false' &&
+    Boolean(connectionString) &&
+    /sslmode=require|\.render\.com|\.rlwy\.net|\.neon\.tech|\.supabase\.co/i.test(connectionString));
+
 const pool = new Pool(
   connectionString
-    ? { connectionString }
+    ? {
+        connectionString,
+        ...(shouldUseSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+      }
     : {
         host: process.env.DB_HOST || process.env.PGHOST || 'localhost',
         port: Number(process.env.DB_PORT || process.env.PGPORT || 5432),

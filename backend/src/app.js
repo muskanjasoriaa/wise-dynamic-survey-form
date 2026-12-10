@@ -21,7 +21,8 @@ function getAllowedOrigins() {
   const configuredOrigins = (process.env.CORS_ORIGIN || process.env.FRONTEND_URL || 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap((origin) => (origin.startsWith('http://') || origin.startsWith('https://') ? [origin] : [`https://${origin}`, `http://${origin}`]));
 
   return [...new Set([...configuredOrigins, 'http://localhost:5173', 'http://localhost:5174'])];
 }
