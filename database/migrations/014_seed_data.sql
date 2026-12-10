@@ -26,51 +26,6 @@ INSERT INTO role_permission (role_id, resource, action) VALUES
 (3, 'submission', 'SUBMIT')
 ON CONFLICT (role_id, resource, action) DO NOTHING;
 
--- RB User
-INSERT INTO user_account(
-    username,
-    full_name,
-    email,
-    password_hash,
-    org_id,
-    role_id
-)
-VALUES
-(
-    'rb_admin',
-    'Indian Railway Admin',
-    'rb_admin@wise.in',
-    '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
-    1,
-    1
-);
-
--- Region Users
-INSERT INTO user_account
-(username, full_name, email, password_hash, org_id, role_id)
-SELECT
-    LOWER(org_code) || '_region',
-    org_desc || ' Region User',
-    LOWER(org_code) || '@wise.in',
-    '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
-    org_id,
-    2
-FROM organization
-WHERE org_level = 2;
-
--- Workshop Users
-INSERT INTO user_account
-(username, full_name, email, password_hash, org_id, role_id)
-SELECT
-    LOWER(org_code) || '_workshop',
-    org_desc || ' Workshop User',
-    LOWER(org_code) || '@wise.in',
-    '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
-    org_id,
-    3
-FROM organization
-WHERE org_level = 3;
-
 INSERT INTO organization (org_code, org_type, org_desc, parent_org_id, org_level, num_code,
                           latitude, longitude, state, district, address, pincode,
                           aims_au_no, aims_gu_no, hrms_code)
@@ -410,6 +365,51 @@ VALUES
  20.320949, 85.838675, 'ODISHA', 'BHUBANESWAR',
  'Chief Workshop Manager, Carriage Repair Workshop Mancheswar, East Coast Railway, Bhubaneswar, Orissa',
  '751017', '3105', '31001', 'MCSW');
+
+-- RB User
+INSERT INTO user_account(
+    username,
+    full_name,
+    email,
+    password_hash,
+    org_id,
+    role_id
+)
+VALUES
+(
+    'rb_admin',
+    'Indian Railway Admin',
+    'rb_admin@wise.in',
+    '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+    (SELECT org_id FROM organization WHERE org_code = 'IR'),
+    1
+);
+
+-- Region Users
+INSERT INTO user_account
+(username, full_name, email, password_hash, org_id, role_id)
+SELECT
+    LOWER(org_code) || '_region',
+    org_desc || ' Region User',
+    LOWER(org_code) || '@wise.in',
+    '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+    org_id,
+    2
+FROM organization
+WHERE org_level = 2;
+
+-- Workshop Users
+INSERT INTO user_account
+(username, full_name, email, password_hash, org_id, role_id)
+SELECT
+    LOWER(org_code) || '_workshop',
+    org_desc || ' Workshop User',
+    LOWER(org_code) || '@wise.in',
+    '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+    org_id,
+    3
+FROM organization
+WHERE org_level = 3;
 
 SELECT setval(pg_get_serial_sequence('organization', 'org_id'), (SELECT MAX(org_id) FROM organization));
 
